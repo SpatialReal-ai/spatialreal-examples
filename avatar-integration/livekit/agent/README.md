@@ -85,7 +85,7 @@ Your agent never talks to the page directly: everything goes through the LiveKit
 | --- | --- |
 | Install | `pyproject.toml` |
 | Configure | `.env`: the plugin reads the `SPATIALREAL_*` variables |
-| Start the avatar with your agent session | `entrypoint()` — `spatialreal.AvatarSession()` and `avatar.start()`, before `session.start()` |
+| Start the avatar with your agent session | `entrypoint()` — `spatialreal_ai.AvatarSession()` and `avatar.start()`, before `session.start()` |
 | Run the agent | `uv run agent.py dev` |
 
 The rest of `agent.py` is an ordinary LiveKit Agents voice agent: swap in your own speech-to-text, model and text-to-speech, or a realtime model, and the avatar keeps working.
