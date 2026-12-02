@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "A LiveKit Agents voice agent with a SpatialReal avatar"
 requires-python = ">=3.11"
 dependencies = [
-    "livekit-agents[cartesia,deepgram,openai,silero]~=1.9",
+    "livekit-agents[cartesia,silero]~=1.9",
+    "livekit-plugins-deepgram~=1.9",
+    "livekit-plugins-openai~=1.9",
     "livekit-plugins-spatialreal-ai>=1.9.1",
     "python-dotenv>=1.2.3",
 ]
