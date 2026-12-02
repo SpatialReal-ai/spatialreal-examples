@@ -6,7 +6,7 @@ The SpatialReal plugin takes the agent's speech: the avatar joins the room and s
 
 from dotenv import load_dotenv
 from livekit.agents import Agent, AgentSession, JobContext, JobProcess, WorkerOptions, cli
-from livekit.plugins import cartesia, deepgram, openai, silero, spatialreal
+from livekit.plugins import cartesia, deepgram, openai, silero, spatialreal_ai
 
 load_dotenv()
 
@@ -39,7 +39,7 @@ async def entrypoint(ctx: JobContext):
 
     # Start the avatar before the agent session: from then on, whatever the agent says,
     # the avatar speaks in the room. Reads SPATIALREAL_API_KEY, _APP_ID and _AVATAR_ID.
-    avatar = spatialreal.AvatarSession()
+    avatar = spatialreal_ai.AvatarSession()
     await avatar.start(session, room=ctx.room)
 
     await session.start(agent=Assistant(), room=ctx.room)

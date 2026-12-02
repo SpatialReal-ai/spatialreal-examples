@@ -13,7 +13,7 @@ Runnable examples for [SpatialReal](https://www.spatialreal.ai): photorealistic 
 [![iOS SDK, Swift Package Manager](https://img.shields.io/badge/iOS%20SDK-Swift%20Package-F05138?logo=swift&logoColor=white)](https://github.com/SpatialReal-ai/ios-sdk-release)
 [![Android SDK on Maven Central](https://img.shields.io/badge/Android%20SDK-Maven%20Central-3DDC84?logo=android&logoColor=white)](https://central.sonatype.com/artifact/ai.spatialreal/android)
 [![Python SDK on PyPI](https://img.shields.io/badge/Python%20SDK-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/spatialreal/)
-[![LiveKit plugin on PyPI](https://img.shields.io/badge/LiveKit%20plugin-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/livekit-plugins-spatialreal/)
+[![LiveKit plugin on PyPI](https://img.shields.io/badge/LiveKit%20plugin-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/livekit-plugins-spatialreal-ai/)
 [![Pipecat plugin on PyPI](https://img.shields.io/badge/Pipecat%20plugin-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/pipecat-spatialreal/)
 
 </div>
