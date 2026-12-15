@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/SpatialReal-ai/ios-sdk-release.git",
       "state" : {
-        "revision" : "2062b7670f4795fa92d4126cde243042163f9982",
-        "version" : "1.0.0-beta.11"
+        "revision" : "f45a5133d46cec3c3a629d6145c60a0cd07700b4",
+        "version" : "1.0.0-beta.12"
       }
     },
     {
