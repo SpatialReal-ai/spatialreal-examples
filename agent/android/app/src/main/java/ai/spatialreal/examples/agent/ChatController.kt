@@ -5,6 +5,8 @@ import ai.spatialreal.android.facade.SessionState
 import ai.spatialreal.android.facade.SpatialReal
 import ai.spatialreal.android.facade.SpatialRealError
 import ai.spatialreal.android.facade.chat.ChatSession
+import ai.spatialreal.android.facade.chat.ContentAction
+import ai.spatialreal.android.facade.chat.ContentCard
 import ai.spatialreal.android.facade.chat.TranscriptEvent
 import ai.spatialreal.android.facade.chat.TranscriptRole
 import android.content.Context
@@ -31,6 +33,10 @@ class ChatController(private val context: Context) {
         private set
     val lines = mutableStateListOf<Line>()
 
+    /** The cards to show now, top to bottom. CardPanel draws them. */
+    var cards by mutableStateOf<List<ContentCard>>(emptyList())
+        private set
+
     private var chat: ChatSession? = null
 
     /**
@@ -46,9 +52,12 @@ class ChatController(private val context: Context) {
                     agentId = Config.AGENT_ID,
                     credential = Config.SESSION_TOKEN,
                     container = container, // null for voice only
+                    content = true, // this app can draw cards
                 )
             )
             session.onTranscript { event -> show(event) }
+            // Before start(): without a listener the agent is told that this app shows no cards
+            session.onContent { cards = session.contentCards }
             session.onState { change -> state = change.current }
             session.onError { error -> report(error) }
             state = session.state
@@ -76,6 +85,27 @@ class ChatController(private val context: Context) {
     /** Finish the conversation but keep the session: start() opens a new one. */
     suspend fun end() {
         chat?.end()
+    }
+
+    /** What the user did on a card. null: there is no session any more. */
+    suspend fun act(card: ContentCard, action: ContentAction) = chat?.sendContentAction(card, action)
+
+    /** The user is typing in a card's form, or opened a link on it: the agent waits. */
+    fun noteActivity(card: ContentCard) {
+        chat?.noteContentActivity(card)
+    }
+
+    /**
+     * Tell the agent what happens in your app. It takes note and stays silent;
+     * with respond = true it also says something about it, once nobody is speaking.
+     * Put no secrets in the text: it goes to the model and is kept with the conversation.
+     */
+    suspend fun tellAgent(text: String, respond: Boolean = false) {
+        try {
+            chat?.sendContext(text, respond)
+        } catch (error: SpatialRealError) {
+            message = describe(error) // the conversation goes on
+        }
     }
 
     /** The screen goes away: release everything. */
