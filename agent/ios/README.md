@@ -1,6 +1,6 @@
 # Agent in an iOS app
 
-A SwiftUI app with your own interface for a SpatialReal Agent: the iOS SDK runs the conversation and shows the agent's avatar, with captions for both sides.
+A SwiftUI app with your own interface for a SpatialReal Agent: the iOS SDK runs the conversation and shows the agent's avatar, with captions for both sides, the cards the agent puts on the screen, and two buttons that tell the agent what happens in the app.
 
 Docs: [Your own app](https://docs.spatialreal.ai/agent/reach/your-own-app) (iOS tab)
 
@@ -34,9 +34,15 @@ Choose a simulator or your device, and press **Run** (⌘R).
 1. The agent's avatar appears, standing still, in front of the background its owner set in Studio (if any). Nothing is billed yet.
 2. Tap **Start** and allow the microphone. The session goes `live`, and billing starts.
 3. Say something. The agent answers in its voice, lips in sync, and the captions show both sides of the conversation.
-4. Tap **End** to finish. **Start** opens a new conversation.
+4. Tap **Open pricing page**. The agent takes note and stays silent; ask it which page you are on. Tap **Fail a payment**: this time the agent says something about it.
+5. With cards turned on (below), ask the agent to show something, such as a list or a two-minute countdown. The card appears above the captions.
+6. Tap **End** to finish. **Start** opens a new conversation.
 
 If the agent, a time limit or your credits end the conversation, the app says so and why. It doesn't reconnect on its own.
+
+## Cards
+
+The app is ready for cards, but the agent shows them only when its **content window** is turned on in SpatialReal Studio. If you don't see this setting in Studio yet, the example runs the same and no cards appear.
 
 ## How it works
 
@@ -59,6 +65,8 @@ sequenceDiagram
         App->>SR: Your voice
         SR-->>App: The agent's reply, in its voice, with motion
         SR-->>App: Captions for both sides
+        SR-->>App: Cards to show, if the content window is on
+        App->>SR: What happens in the app: sendContext()
     end
 
     Note over App,SR: Tap End
@@ -76,6 +84,8 @@ SpatialReal runs the whole conversation: it hears you, writes the reply and spea
 | Microphone usage description | The target's `NSMicrophoneUsageDescription` build setting |
 | Start a conversation | `ChatModel.create()`, `start()`, `end()`, `release()` |
 | Captions | `ChatModel.show(_:)`, rendered in `ContentView.swift` |
+| [Content window](https://docs.spatialreal.ai/sdk-reference/ios-sdk/api-reference#content-window) | `content: true` in `ChatModel.create()`, and `ContentCardsView.swift`: copy that file into your app and restyle it |
+| [Context from your app](https://docs.spatialreal.ai/sdk-reference/ios-sdk/api-reference#sendcontext-%5Frespond) | `ChatModel.tell(_:respond:)`, called by the two buttons in `ContentView.swift` |
 | When a session ends | `ChatModel.report(_:)` |
 
 ## Something doesn't work?
@@ -83,5 +93,8 @@ SpatialReal runs the whole conversation: it hears you, writes the reply and spea
 - **`credential-invalid` when the app opens**: the App ID, token and Agent ID must belong to the same app.
 - **`credential-expired`**: the temporary token has run out. Create a new one in Studio.
 - **`mic-denied`**: allow the microphone for the app in **Settings**, then tap **Start** again.
+- **`not-allowed` after tapping one of the two buttons**: `sendContext()` works only in sessions started with a session token from your own server.
+- **`rate`**: too many `sendContext()` calls in a short time. Wait a moment.
+- **No cards appear**: turn on the content window for the agent in Studio.
 
 Every error code is listed in [Error codes](https://docs.spatialreal.ai/agent/error-codes).
