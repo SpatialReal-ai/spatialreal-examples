@@ -55,6 +55,18 @@ final class ChatModel: ObservableObject {
         }
     }
 
+    /// Tell the agent what happens in your app: it takes note and stays silent.
+    /// With respond: true it also says something about it, once nobody is speaking.
+    /// The text goes to the model and is kept with the conversation: put no secrets in it.
+    func tell(_ text: String, respond: Bool = false) async {
+        message = nil
+        do {
+            try await chat?.sendContext(text, respond: respond)
+        } catch {
+            message = Self.describe(error)     // the conversation goes on
+        }
+    }
+
     /// Finish the conversation but keep the session: start() opens a new one.
     func end() async {
         try? await chat?.end()

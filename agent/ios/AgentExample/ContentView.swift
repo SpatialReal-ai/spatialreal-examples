@@ -23,6 +23,19 @@ struct ContentView: View {
             }
             .buttonStyle(.bordered)
 
+            // What a visitor could do in your app, told to the agent
+            HStack {
+                Button("Open pricing page") {
+                    Task { await model.tell("The visitor opened the pricing page.") }
+                }
+                Button("Fail a payment") {
+                    Task { await model.tell("The visitor's payment failed: the card was declined.", respond: true) }
+                }
+                Spacer()
+            }
+            .buttonStyle(.bordered)
+            .disabled(model.state != .live)
+
             if let message = model.message {
                 Text(message).foregroundStyle(.red)
             }
