@@ -3,10 +3,12 @@ import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import {
   SessionEndedError,
   SpatialReal,
+  SpatialRealError,
   type ChatSession,
   type SessionState,
   type TranscriptEvent,
 } from '@spatialreal/web-sdk'
+import { mountContentPanel, type ContentPanel } from '@spatialreal/web-sdk/content'
 
 interface Line {
   key: string
@@ -15,10 +17,12 @@ interface Line {
 }
 
 const container = ref<HTMLElement>()
+const cards = ref<HTMLElement>()
 const chat = shallowRef<ChatSession>()
 const state = ref<SessionState | 'loading'>('loading')
 const lines = ref<Line[]>([])
 const notice = ref('')
+let panel: ContentPanel | undefined
 
 // Create the session: it checks the token and shows the agent's avatar.
 // It doesn't connect yet, so nothing is billed.
@@ -29,7 +33,11 @@ onMounted(async () => {
       agentId: import.meta.env.VITE_SPATIALREAL_AGENT_ID,
       credential: await fetchSessionToken(),
       container: container.value!,
+      content: true, // let the agent show cards
     })
+    // The panel draws the agent's cards and sends back what the visitor taps or types.
+    // Mount it before start(): a session that starts without it shows no cards.
+    panel = mountContentPanel(session, cards.value!, { colorScheme: 'light' })
     session.on('transcript', showLine)
     session.on('state', ({ current }) => (state.value = current))
     session.on('error', ({ error }) => {
@@ -68,7 +76,19 @@ function end() {
   chat.value?.end()
 }
 
+// Tell the agent what happens in your app. It takes note and stays silent;
+// with respond: true it also says something about it.
+async function tellAgent(text: string, respond = false) {
+  notice.value = ''
+  try {
+    await chat.value?.sendContext(text, { respond })
+  } catch (e) {
+    notice.value = describe(e)
+  }
+}
+
 function release() {
+  panel?.unmount()
   chat.value?.dispose()
 }
 
@@ -88,7 +108,7 @@ async function fetchSessionToken(): Promise<string> {
 }
 
 function describe(e: unknown): string {
-  if (e && typeof e === 'object' && 'code' in e) return `${(e as { code: string }).code}: ${(e as Error).message}`
+  if (e instanceof SpatialRealError) return `${e.code}: ${e.message}`
   return e instanceof Error ? e.message : String(e)
 }
 </script>
@@ -104,7 +124,18 @@ function describe(e: unknown): string {
       <span class="status">{{ state }}</span>
     </div>
 
+    <div class="controls">
+      <button :disabled="state !== 'live'" @click="tellAgent('The visitor put the blue backpack in the cart, 49 USD')">
+        Add to cart (silent)
+      </button>
+      <button :disabled="state !== 'live'" @click="tellAgent('The payment failed: the card was declined', true)">
+        Payment fails (agent responds)
+      </button>
+    </div>
+
     <p v-if="notice" class="error">{{ notice }}</p>
+
+    <div ref="cards" class="cards"></div>
 
     <ul class="captions">
       <li v-for="line in lines" :key="line.key" :class="line.role">{{ line.text }}</li>
