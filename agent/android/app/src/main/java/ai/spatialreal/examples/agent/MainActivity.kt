@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -81,9 +82,8 @@ fun ChatScreen(controller: ChatController) {
     ) {
         AndroidView(
             factory = { controller.container },
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 420.dp)
+            // Smaller while there are cards, to make room for them
+            modifier = (if (controller.cards.isEmpty()) Modifier.fillMaxWidth().heightIn(max = 420.dp) else Modifier.height(160.dp))
                 .aspectRatio(4f / 5f)
                 .clip(RoundedCornerShape(12.dp))
                 .background(Color(0xFFE4E4E7)),
@@ -102,20 +102,39 @@ fun ChatScreen(controller: ChatController) {
             Text(controller.state?.name?.lowercase() ?: "loading", color = Color.Gray)
         }
 
+        // What your app would send when these things really happen in it
+        if (controller.state == SessionState.LIVE && controller.cards.isEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { scope.launch { controller.tellAgent("The user opened the pricing page, Team plan selected") } },
+                ) { Text("Open pricing") }
+                OutlinedButton(
+                    onClick = { scope.launch { controller.tellAgent("The payment failed: the card was declined", respond = true) } },
+                ) { Text("Payment fails") }
+            }
+        }
+
         controller.message?.let { Text(it, color = Color(0xFFB91C1C)) }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(controller.lines, key = { it.id }) { line ->
-                val user = line.role == TranscriptRole.USER
-                Box(Modifier.fillMaxWidth(), contentAlignment = if (user) Alignment.CenterEnd else Alignment.CenterStart) {
-                    Text(
-                        line.text,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (user) Color(0xFFDBEAFE) else Color(0xFFF4F4F5))
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
+        // Cards take the place of the captions and the two buttons: a form needs the room when the keyboard is up
+        if (controller.cards.isNotEmpty()) CardPanel(controller, scope, Modifier.weight(1f)) else Captions(controller.lines)
+    }
+}
+
+/** Both sides of the conversation, one line per turn */
+@Composable
+private fun Captions(lines: List<ChatController.Line>) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(lines, key = { it.id }) { line ->
+            val user = line.role == TranscriptRole.USER
+            Box(Modifier.fillMaxWidth(), contentAlignment = if (user) Alignment.CenterEnd else Alignment.CenterStart) {
+                Text(
+                    line.text,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(if (user) Color(0xFFDBEAFE) else Color(0xFFF4F4F5))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                )
             }
         }
     }
