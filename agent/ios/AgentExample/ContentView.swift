@@ -41,15 +41,22 @@ struct ContentView: View {
             }
 
             // The agent's cards, then the captions, in one ScrollView: a countdown card stays at its top
-            ScrollView {
-                VStack(spacing: 12) {
-                    if let cards = model.cards {
-                        ContentCardsView(model: cards)
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 12) {
+                        if let cards = model.cards {
+                            ContentCardsView(model: cards)
+                        }
+                        Captions(lines: model.lines)
                     }
-                    Captions(lines: model.lines)
+                }
+                .coordinateSpace(name: ContentCardsView.scrollSpace)
+                // Follow the newest caption, but never scroll a card away
+                .onChange(of: model.lines.last?.text) { _ in
+                    guard model.cards?.cards.isEmpty ?? true, let last = model.lines.last else { return }
+                    withAnimation { scroll.scrollTo(last.id, anchor: .bottom) }
                 }
             }
-            .coordinateSpace(name: ContentCardsView.scrollSpace)
         }
         .padding()
         .background(Color(.systemGroupedBackground))   // so the cards stand out
