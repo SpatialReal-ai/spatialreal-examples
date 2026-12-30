@@ -8,8 +8,8 @@ struct ContentView: View {
         VStack(spacing: 12) {
             AvatarContainer(view: model.container)
                 .aspectRatio(4 / 5, contentMode: .fit)
-                .frame(maxHeight: 420)
-                .background(Color(.secondarySystemBackground))
+                .frame(maxHeight: 320)
+                .background(Color(.secondarySystemGroupedBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
             HStack {
@@ -27,23 +27,40 @@ struct ContentView: View {
                 Text(message).foregroundStyle(.red)
             }
 
+            // The agent's cards, then the captions, in one ScrollView: a countdown card stays at its top
             ScrollView {
-                VStack(spacing: 6) {
-                    ForEach(model.lines) { line in
-                        Text(line.text)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(line.role == .user ? Color.blue.opacity(0.15) : Color(.secondarySystemBackground))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                            .frame(maxWidth: .infinity, alignment: line.role == .user ? .trailing : .leading)
+                VStack(spacing: 12) {
+                    if let cards = model.cards {
+                        ContentCardsView(model: cards)
                     }
+                    Captions(lines: model.lines)
                 }
             }
+            .coordinateSpace(name: ContentCardsView.scrollSpace)
         }
         .padding()
+        .background(Color(.systemGroupedBackground))   // so the cards stand out
         // Create the session once the view is on screen
         .task { await model.create() }
         .onDisappear { Task { await model.release() } }
+    }
+}
+
+/// What both sides said
+struct Captions: View {
+    let lines: [ChatModel.Line]
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ForEach(lines) { line in
+                Text(line.text)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(line.role == .user ? Color.blue.opacity(0.15) : Color(.secondarySystemGroupedBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, alignment: line.role == .user ? .trailing : .leading)
+            }
+        }
     }
 }
 

@@ -16,6 +16,8 @@ final class ChatModel: ObservableObject {
     @Published private(set) var state: SessionState?
     @Published private(set) var lines: [Line] = []
     @Published private(set) var message: String?
+    /// The cards the agent shows. See ContentCardsView.swift.
+    @Published private(set) var cards: ContentCardsModel?
 
     private var chat: ChatSession?
 
@@ -28,11 +30,13 @@ final class ChatModel: ObservableObject {
             let chat = try await sr.createSession(ChatSessionOptions(
                 agentId: Config.agentId,
                 credential: Config.sessionToken,
-                container: container       // must be on screen and have a size; nil for voice only
+                container: container,      // must be on screen and have a size; nil for voice only
+                content: true              // let the agent show cards
             ))
             _ = chat.onTranscript { [weak self] event in self?.show(event) }
             _ = chat.onState { [weak self] change in self?.state = change.current }
             _ = chat.onError { [weak self] error in self?.report(error) }
+            cards = ContentCardsModel(session: chat)   // before start(): it registers onContent
             state = chat.state
             self.chat = chat
         } catch {
@@ -60,6 +64,7 @@ final class ChatModel: ObservableObject {
     func release() async {
         await chat?.dispose()
         chat = nil
+        cards = nil
     }
 
     /// text is the whole utterance so far: replace this turn's line, don't append to it.

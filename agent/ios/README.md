@@ -1,6 +1,6 @@
 # Agent in an iOS app
 
-A SwiftUI app with your own interface for a SpatialReal Agent: the iOS SDK runs the conversation and shows the agent's avatar, with captions for both sides.
+A SwiftUI app with your own interface for a SpatialReal Agent: the iOS SDK runs the conversation and shows the agent's avatar, with captions for both sides and the cards the agent puts on the screen.
 
 Docs: [Your own app](https://docs.spatialreal.ai/agent/reach/your-own-app) (iOS tab)
 
@@ -34,7 +34,8 @@ Choose a simulator or your device, and press **Run** (⌘R).
 1. The agent's avatar appears, standing still, in front of the background its owner set in Studio (if any). Nothing is billed yet.
 2. Tap **Start** and allow the microphone. The session goes `live`, and billing starts.
 3. Say something. The agent answers in its voice, lips in sync, and the captions show both sides of the conversation.
-4. Tap **End** to finish. **Start** opens a new conversation.
+4. If the content window is on for the agent, ask it to show something, such as a list or a two-minute countdown. A card appears above the captions.
+5. Tap **End** to finish. **Start** opens a new conversation.
 
 If the agent, a time limit or your credits end the conversation, the app says so and why. It doesn't reconnect on its own.
 
@@ -59,6 +60,7 @@ sequenceDiagram
         App->>SR: Your voice
         SR-->>App: The agent's reply, in its voice, with motion
         SR-->>App: Captions for both sides
+        SR-->>App: Cards to show, if the content window is on
     end
 
     Note over App,SR: Tap End
@@ -76,6 +78,7 @@ SpatialReal runs the whole conversation: it hears you, writes the reply and spea
 | Microphone usage description | The target's `NSMicrophoneUsageDescription` build setting |
 | Start a conversation | `ChatModel.create()`, `start()`, `end()`, `release()` |
 | Captions | `ChatModel.show(_:)`, rendered in `ContentView.swift` |
+| [Content window](https://docs.spatialreal.ai/sdk-reference/ios-sdk/api-reference#content-window) | `content: true` in `ChatModel.create()`, and `ContentCardsView.swift`: copy that file into your app and restyle it |
 | When a session ends | `ChatModel.report(_:)` |
 
 ## Something doesn't work?
