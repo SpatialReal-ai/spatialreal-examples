@@ -49,7 +49,7 @@ If the agent, a time limit or your credits end the conversation, the page says s
 
 The agent can put cards under the avatar: text, pictures, links, lists, choices, forms, countdowns and maps. What you tap or type in a card goes back to the agent.
 
-The page is ready for them. You also have to turn on content cards for the agent in [SpatialReal Studio](https://app.spatialreal.ai); without that, the agent only speaks. Then start a new conversation and ask for something to look at, such as "Show me three choices for dinner."
+The page is ready for them. You also have to turn on the [content window](https://docs.spatialreal.ai/agent/design/content-window) for the agent in [SpatialReal Studio](https://app.spatialreal.ai); without that, the agent only speaks. Then start a new conversation and ask for something to look at, such as "Show me three choices for dinner."
 
 Forms can ask for personal data, such as a name or an email address. Cover it in your privacy notice.
 
@@ -106,6 +106,6 @@ SpatialReal runs the whole conversation: it hears you, writes the reply and spea
 - **The page shows an error from the token server**: check `SPATIALREAL_API_KEY` in `.env`.
 - **`credential-invalid` when the page loads**: the App ID, API key and Agent ID must belong to the same app.
 - **`mic-denied`**: allow the microphone for `localhost` in your browser's site settings, then click **Start** again.
-- **No cards**: turn on content cards for the agent in Studio, then start a new conversation.
+- **No cards**: turn on the content window for the agent in Studio, then start a new conversation.
 
 Every error code is listed in [Error codes](https://docs.spatialreal.ai/agent/error-codes).
